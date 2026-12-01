@@ -2,6 +2,18 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    let modifiers = event.modifierFlags.intersection([.command, .shift, .control, .option])
+    if event.type == .keyDown,
+       modifiers == .command,
+       let key = event.charactersIgnoringModifiers?.lowercased(),
+       ["w", "q"].contains(key),
+       NSApp.mainMenu?.performKeyEquivalent(with: event) == true {
+      return true
+    }
+    return super.performKeyEquivalent(with: event)
+  }
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
