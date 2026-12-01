@@ -12,6 +12,9 @@ import 'qr_code_decode_source.dart';
 import 'qr_code_image_decoder.dart';
 import 'qr_code_logo_info.dart';
 
+part 'qr_code_generate_panel.dart';
+part 'qr_code_decode_panel.dart';
+
 class QrCodeToolPage extends StatefulWidget {
   const QrCodeToolPage({super.key});
 
@@ -47,6 +50,7 @@ class _QrCodeToolPageState extends State<QrCodeToolPage> {
   String? _decodeStatusText;
   String? _decodeErrorText;
   String? _lastDecodedSource;
+  Uint8List? _decodeImageBytesPreview;
 
   @override
   void dispose() {
@@ -418,6 +422,14 @@ class _QrCodeToolPageState extends State<QrCodeToolPage> {
       for (final source in sources) {
         try {
           final bytes = await source.readBytes();
+          if (!mounted) {
+            return;
+          }
+          setState(() {
+            _decodeImageBytesPreview = bytes;
+            _lastDecodedSource = source.label;
+            _decodeResultController.clear();
+          });
           final result = _decoder.decode(bytes);
 
           if (!mounted) {
@@ -480,6 +492,9 @@ class _QrCodeToolPageState extends State<QrCodeToolPage> {
     setState(() {
       _isDecoding = true;
       _decodeStatusText = '正在解析二维码...';
+      _decodeImageBytesPreview = bytes;
+      _lastDecodedSource = source;
+      _decodeResultController.clear();
       _decodeErrorText = null;
     });
 
@@ -604,6 +619,7 @@ class _QrCodeToolPageState extends State<QrCodeToolPage> {
     setState(() {
       _decodeResultController.clear();
       _lastDecodedSource = null;
+      _decodeImageBytesPreview = null;
       _decodeStatusText = null;
       _decodeErrorText = null;
     });
@@ -699,6 +715,7 @@ class _QrCodeToolPageState extends State<QrCodeToolPage> {
                     isDraggingFile: _isDraggingFile,
                     isDecoding: _isDecoding,
                     source: _lastDecodedSource,
+                    imageBytes: _decodeImageBytesPreview,
                     statusText: _decodeErrorText ?? _decodeStatusText,
                     isError: _decodeErrorText != null,
                     onDragEntered: () {
@@ -730,187 +747,6 @@ class _QrCodeToolPageState extends State<QrCodeToolPage> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _QrGeneratePanel extends StatelessWidget {
-  const _QrGeneratePanel({
-    required this.controller,
-    required this.qrContent,
-    required this.canGenerate,
-    required this.urlEncodeContent,
-    required this.errorCorrectionLevel,
-    required this.eyeShape,
-    required this.dataModuleShape,
-    required this.qrImageSize,
-    required this.foregroundColor,
-    required this.backgroundColor,
-    required this.logoInfo,
-    required this.logoScale,
-    required this.statusText,
-    required this.isError,
-    required this.onInputChanged,
-    required this.onUrlEncodeChanged,
-    required this.onErrorCorrectionLevelChanged,
-    required this.onEyeShapeChanged,
-    required this.onDataModuleShapeChanged,
-    required this.onQrImageSizeChanged,
-    required this.onLogoScaleChanged,
-    required this.onForegroundColorChanged,
-    required this.onBackgroundColorChanged,
-    required this.onPickLogoImage,
-    required this.onClearLogoImage,
-    required this.onCopyContent,
-    required this.onSaveImage,
-    required this.onClear,
-  });
-
-  final TextEditingController controller;
-  final String qrContent;
-  final bool canGenerate;
-  final bool urlEncodeContent;
-  final int errorCorrectionLevel;
-  final QrEyeShape eyeShape;
-  final QrDataModuleShape dataModuleShape;
-  final int qrImageSize;
-  final Color foregroundColor;
-  final Color backgroundColor;
-  final QrCodeLogoInfo? logoInfo;
-  final double logoScale;
-  final String? statusText;
-  final bool isError;
-  final ValueChanged<String> onInputChanged;
-  final ValueChanged<bool> onUrlEncodeChanged;
-  final ValueChanged<int> onErrorCorrectionLevelChanged;
-  final ValueChanged<QrEyeShape> onEyeShapeChanged;
-  final ValueChanged<QrDataModuleShape> onDataModuleShapeChanged;
-  final ValueChanged<double> onQrImageSizeChanged;
-  final ValueChanged<double> onLogoScaleChanged;
-  final ValueChanged<Color> onForegroundColorChanged;
-  final ValueChanged<Color> onBackgroundColorChanged;
-  final VoidCallback onPickLogoImage;
-  final VoidCallback onClearLogoImage;
-  final VoidCallback onCopyContent;
-  final VoidCallback onSaveImage;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7FAFB),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD8E2E8)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: ListView(
-          children: [
-            Text(
-              '生成二维码',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: const Color(0xFF23313C),
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: controller,
-              minLines: 4,
-              maxLines: 5,
-              onChanged: onInputChanged,
-              decoration: const InputDecoration(
-                labelText: '字符串',
-                hintText: 'https://example.com/path?name=MyTools',
-                border: OutlineInputBorder(),
-                alignLabelWithHint: true,
-              ),
-            ),
-            const SizedBox(height: 10),
-            SwitchListTile(
-              value: urlEncodeContent,
-              onChanged: onUrlEncodeChanged,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('生成前先 URL 编码'),
-            ),
-            _QrGenerateOptions(
-              errorCorrectionLevel: errorCorrectionLevel,
-              eyeShape: eyeShape,
-              dataModuleShape: dataModuleShape,
-              qrImageSize: qrImageSize,
-              foregroundColor: foregroundColor,
-              backgroundColor: backgroundColor,
-              logoInfo: logoInfo,
-              logoScale: logoScale,
-              onErrorCorrectionLevelChanged: onErrorCorrectionLevelChanged,
-              onEyeShapeChanged: onEyeShapeChanged,
-              onDataModuleShapeChanged: onDataModuleShapeChanged,
-              onQrImageSizeChanged: onQrImageSizeChanged,
-              onLogoScaleChanged: onLogoScaleChanged,
-              onForegroundColorChanged: onForegroundColorChanged,
-              onBackgroundColorChanged: onBackgroundColorChanged,
-              onPickLogoImage: onPickLogoImage,
-              onClearLogoImage: onClearLogoImage,
-            ),
-            const SizedBox(height: 12),
-            if (statusText != null) ...[
-              _QrMessageBanner(message: statusText!, isError: isError),
-              const SizedBox(height: 12),
-            ],
-            SizedBox(
-              height: 290,
-              child: Center(
-                child: canGenerate
-                    ? DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFD8E2E8)),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: _QrPreview(
-                            qrContent: qrContent,
-                            errorCorrectionLevel: errorCorrectionLevel,
-                            eyeShape: eyeShape,
-                            dataModuleShape: dataModuleShape,
-                            foregroundColor: foregroundColor,
-                            backgroundColor: backgroundColor,
-                            logoInfo: logoInfo,
-                            logoScale: logoScale,
-                          ),
-                        ),
-                      )
-                    : const _QrEmptyState(message: '输入字符串后会在这里生成二维码。'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: onCopyContent,
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: const Text('复制内容'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: onSaveImage,
-                  icon: const Icon(Icons.download_rounded, size: 18),
-                  label: const Text('保存PNG'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: onClear,
-                  icon: const Icon(Icons.cleaning_services_rounded, size: 18),
-                  label: const Text('清空'),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -1471,158 +1307,6 @@ class _QrDataModuleShapeOption {
 
   final String label;
   final QrDataModuleShape value;
-}
-
-class _QrDecodePanel extends StatelessWidget {
-  const _QrDecodePanel({
-    required this.controller,
-    required this.isDraggingFile,
-    required this.isDecoding,
-    required this.source,
-    required this.statusText,
-    required this.isError,
-    required this.onDragEntered,
-    required this.onDragExited,
-    required this.onDropFiles,
-    required this.onPickImage,
-    required this.onPasteImage,
-    required this.onCopyResult,
-    required this.onCopyUrlEncodedResult,
-    required this.onOpenUrl,
-    required this.canOpenUrl,
-    required this.onClear,
-  });
-
-  final TextEditingController controller;
-  final bool isDraggingFile;
-  final bool isDecoding;
-  final String? source;
-  final String? statusText;
-  final bool isError;
-  final VoidCallback onDragEntered;
-  final VoidCallback onDragExited;
-  final ValueChanged<List<DropItem>> onDropFiles;
-  final VoidCallback onPickImage;
-  final VoidCallback onPasteImage;
-  final VoidCallback onCopyResult;
-  final VoidCallback onCopyUrlEncodedResult;
-  final VoidCallback onOpenUrl;
-  final bool canOpenUrl;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final borderColor = isDraggingFile
-        ? const Color(0xFF0F766E)
-        : const Color(0xFFD8E2E8);
-
-    return DropTarget(
-      onDragEntered: (_) => onDragEntered(),
-      onDragExited: (_) => onDragExited(),
-      onDragDone: (DropDoneDetails details) => onDropFiles(details.files),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0xFFF7FAFB),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: borderColor,
-            width: isDraggingFile ? 1.4 : 1,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                '解析二维码',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: const Color(0xFF23313C),
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                isDecoding ? '正在解析图片...' : '支持粘贴、拖拽或选择二维码图片。',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF607180),
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (statusText != null) ...[
-                _QrMessageBanner(message: statusText!, isError: isError),
-                const SizedBox(height: 12),
-              ],
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  readOnly: true,
-                  minLines: null,
-                  maxLines: null,
-                  expands: true,
-                  decoration: const InputDecoration(
-                    labelText: '解析结果',
-                    hintText: '解析出的二维码内容会显示在这里',
-                    border: OutlineInputBorder(),
-                    alignLabelWithHint: true,
-                  ),
-                ),
-              ),
-              if (source != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  '来源：$source',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF607180),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilledButton.icon(
-                    onPressed: onPasteImage,
-                    icon: const Icon(Icons.content_paste_rounded, size: 18),
-                    label: const Text('粘贴解析'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: onPickImage,
-                    icon: const Icon(Icons.upload_file_rounded, size: 18),
-                    label: const Text('选择图片'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: onCopyResult,
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('复制结果'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: onCopyUrlEncodedResult,
-                    icon: const Icon(Icons.link_rounded, size: 18),
-                    label: const Text('复制URL编码'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: canOpenUrl ? onOpenUrl : null,
-                    icon: const Icon(Icons.open_in_browser_rounded, size: 18),
-                    label: const Text('打开URL'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: onClear,
-                    icon: const Icon(Icons.cleaning_services_rounded, size: 18),
-                    label: const Text('清空'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _QrDecodeShortcutScope extends StatefulWidget {

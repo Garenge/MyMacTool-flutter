@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:mytools/app.dart';
+import 'package:mytools/pages/qr/qr_code_tool_page.dart';
 
 import '../test_helpers.dart';
 
@@ -72,6 +73,57 @@ void main() {
     expect(find.text('输入字符串后会在这里生成二维码。'), findsNothing);
   });
 
+  testWidgets('qr preview stays fixed while generation settings scroll', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 650);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: QrCodeToolPage())),
+    );
+    await tester.enterText(find.byType(TextField).first, 'Hello MyTools');
+    await tester.pumpAndSettle();
+
+    final preview = find.byType(QrImageView);
+    final before = tester.getRect(preview);
+    expect(
+      before.left,
+      greaterThan(tester.getRect(find.byType(TextField).first).right),
+    );
+    await tester.drag(
+      find.byKey(const ValueKey('qr-generate-configuration')),
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(preview), before);
+    expect(find.text('保存PNG').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('qr decoding places image area to the left of result', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(760, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: QrCodeToolPage())),
+    );
+    await tester.tap(find.text('解析二维码'));
+    await tester.pumpAndSettle();
+
+    final imageArea = tester.getRect(find.text('粘贴、拖拽或选择图片后会在这里显示二维码。'));
+    final result = tester.getRect(find.byType(TextField));
+    expect(imageArea.right, lessThan(result.left));
+    expect(find.text('粘贴解析').hitTestable(), findsOneWidget);
+    expect(find.text('复制结果').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('qr code tool reports empty generated copy', (
     WidgetTester tester,
   ) async {
@@ -83,8 +135,6 @@ void main() {
     await tester.pumpWidget(const MyToolsApp());
     await selectTool(tester, '二维码工具');
 
-    await tester.ensureVisible(find.text('复制内容'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('复制内容'));
     await tester.pumpAndSettle();
 
