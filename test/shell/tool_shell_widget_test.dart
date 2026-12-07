@@ -13,23 +13,23 @@ void main() {
   ) async {
     await tester.pumpWidget(const MyToolsApp());
 
-    expect(find.text('SVG预览'), findsOneWidget);
-    expect(find.text('编码转换'), findsOneWidget);
-    expect(find.text('JSON格式化'), findsOneWidget);
-    expect(find.text('时间戳转换'), findsOneWidget);
-    expect(find.text('颜色转换'), findsOneWidget);
-    expect(find.text('Hash计算'), findsOneWidget);
-    expect(find.text('CRC校验'), findsOneWidget);
-    expect(find.text('图片信息'), findsOneWidget);
-    expect(find.text('音视频信息'), findsOneWidget);
+    expect(find.text('SVG'), findsOneWidget);
+    expect(find.text('编码'), findsOneWidget);
+    expect(find.text('JSON'), findsOneWidget);
+    expect(find.text('时间戳'), findsOneWidget);
+    expect(find.text('颜色'), findsOneWidget);
+    expect(find.text('Hash'), findsOneWidget);
+    expect(find.text('CRC'), findsOneWidget);
+    expect(find.text('图片'), findsOneWidget);
+    expect(find.text('音视频'), findsOneWidget);
     await expectVisibleText(
       tester,
-      'JWT解析',
+      'JWT',
       scrollable: find.byType(Scrollable).first,
     );
     await expectVisibleText(
       tester,
-      '二维码工具',
+      '二维码',
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('打开文件'), findsOneWidget);
@@ -45,7 +45,7 @@ void main() {
 
     final material = tester.widget<Material>(
       find
-          .ancestor(of: find.text('SVG预览'), matching: find.byType(Material))
+          .ancestor(of: find.text('SVG'), matching: find.byType(Material))
           .first,
     );
 

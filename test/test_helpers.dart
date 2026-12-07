@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mytools/pages/shell/tool_sidebar.dart';
+import 'package:mytools/pages/shell/tool_sidebar_item.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> selectTool(WidgetTester tester, String title) async {
   final toolFinder = find.descendant(
     of: find.byType(ToolSidebar),
-    matching: find.text(title),
+    matching: find.byWidgetPredicate(
+      (widget) => widget is ToolSidebarItem && widget.definition.title == title,
+    ),
   );
 
   if (toolFinder.evaluate().isEmpty) {

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'tool_catalog.dart';
-import 'tool_sidebar_item.dart';
+import 'tool_sidebar_group.dart';
 
 class ToolSidebar extends StatefulWidget {
   const ToolSidebar({
@@ -25,6 +25,7 @@ class ToolSidebarState extends State<ToolSidebar> {
   final _collapsed = <ToolCategory>{};
   final _itemKeys = {for (final tool in ToolItem.values) tool: GlobalKey()};
   String _query = '';
+  bool _compact = true;
 
   @override
   void initState() {
@@ -97,12 +98,36 @@ class ToolSidebarState extends State<ToolSidebar> {
       ),
       child: Column(
         children: [
-          _buildSearch(),
-          const SizedBox(height: 12),
+          _buildToolbar(),
+          const SizedBox(height: 8),
           Expanded(child: _buildTools()),
         ],
       ),
     );
+  }
+
+  Widget _buildToolbar() {
+    return Row(
+      children: [
+        Expanded(child: _buildSearch()),
+        const SizedBox(width: 4),
+        IconButton(
+          tooltip: _compact ? '切换为完整单列' : '切换为紧凑双列',
+          onPressed: _toggleLayout,
+          color: const Color(0xFF9AAEBC),
+          visualDensity: VisualDensity.compact,
+          icon: Icon(
+            _compact ? Icons.view_list_rounded : Icons.grid_view_rounded,
+            size: 18,
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _toggleLayout() {
+    setState(() => _compact = !_compact);
+    _revealSelection();
   }
 
   Widget _buildSearch() {
@@ -119,7 +144,7 @@ class ToolSidebarState extends State<ToolSidebar> {
         onChanged: _updateSearch,
         style: const TextStyle(color: Color(0xFFE5EDF3), fontSize: 13),
         decoration: InputDecoration(
-          hintText: '搜索工具  ⌘K',
+          hintText: '搜索  ⌘K',
           hintStyle: const TextStyle(color: Color(0xFF9AAEBC)),
           prefixIcon: const Icon(Icons.search, size: 18),
           prefixIconColor: const Color(0xFF9AAEBC),
@@ -174,22 +199,19 @@ class ToolSidebarState extends State<ToolSidebar> {
   Widget _buildGroup(ToolCategory category, List<ToolDefinition> tools) {
     final expanded = _query.trim().isNotEmpty || !_collapsed.contains(category);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: _compact ? 4 : 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildGroupHeader(category, expanded),
           if (expanded)
-            for (final tool in tools)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: ToolSidebarItem(
-                  key: _itemKeys[tool.tool],
-                  definition: tool,
-                  selected: tool.tool == widget.selectedTool,
-                  onTap: () => widget.onToolSelected(tool.tool),
-                ),
-              ),
+            ToolSidebarGroup(
+              tools: tools,
+              compact: _compact,
+              selectedTool: widget.selectedTool,
+              itemKeys: _itemKeys,
+              onToolSelected: widget.onToolSelected,
+            ),
         ],
       ),
     );
@@ -208,7 +230,8 @@ class ToolSidebarState extends State<ToolSidebar> {
           foregroundColor: const Color(0xFF9AAEBC),
           disabledForegroundColor: const Color(0xFF9AAEBC),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          minimumSize: const Size(0, 32),
+          minimumSize: Size(0, _compact ? 28 : 32),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           alignment: Alignment.centerLeft,
         ),
         child: Row(

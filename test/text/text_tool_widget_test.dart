@@ -55,7 +55,13 @@ void main() {
     await tester.pumpWidget(const MyToolsApp());
     await selectTool(tester, 'JWT解析');
 
-    expect(find.text('JWT'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tool-workspace')),
+        matching: find.text('JWT'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Header'), findsNothing);
 
     await tester.enterText(toolTextFields().first, jwt);
