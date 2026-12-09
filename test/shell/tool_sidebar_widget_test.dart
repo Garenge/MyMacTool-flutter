@@ -41,6 +41,12 @@ void main() {
       tester.getTopLeft(find.text('编码')).dy,
     );
     expect(find.byTooltip('JSON格式化'), findsOneWidget);
+    final categoryButton = find.widgetWithText(TextButton, '文本与数据');
+    expect(tester.widget<TextButton>(categoryButton).onPressed, isNull);
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(5));
+    await tester.tap(find.text('文本与数据'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ToolSidebarItem), findsNWidgets(19));
 
     await tester.tap(find.byTooltip('切换为完整单列'));
     await tester.pumpAndSettle();
@@ -50,10 +56,22 @@ void main() {
       tester.getTopLeft(find.text('编码转换')).dy,
       greaterThan(tester.getTopLeft(find.text('JSON格式化')).dy),
     );
+    expect(tester.widget<TextButton>(categoryButton).onPressed, isNotNull);
+    await tester.tap(find.text('文本与数据'));
+    await tester.pumpAndSettle();
+    expect(find.text('JSON格式化'), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
 
     await tester.tap(find.byTooltip('切换为紧凑双列'));
     await tester.pumpAndSettle();
     expect(find.byType(ToolSidebarItem).hitTestable(), findsNWidgets(19));
+    expect(tester.widget<TextButton>(categoryButton).onPressed, isNull);
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(5));
+
+    await tester.tap(find.byTooltip('切换为完整单列'));
+    await tester.pumpAndSettle();
+    expect(find.text('JSON格式化'), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -71,28 +89,30 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('切换为完整单列'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('文本与数据'));
     await tester.tap(find.text('文本与数据'));
     await tester.pumpAndSettle();
-    expect(find.text('编码'), findsNothing);
+    expect(find.text('编码转换'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'BASE64');
     await tester.pumpAndSettle();
-    expect(find.text('编码'), findsOneWidget);
+    expect(find.text('编码转换'), findsOneWidget);
     expect(find.text('文本与数据'), findsOneWidget);
-    expect(find.text('SVG'), findsNothing);
+    expect(find.text('SVG预览'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'md5');
     await tester.pumpAndSettle();
-    expect(find.text('Hash'), findsOneWidget);
+    expect(find.text('Hash计算'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '不存在的工具');
     await tester.pumpAndSettle();
     expect(find.text('未找到匹配的工具'), findsOneWidget);
 
     await tester.tap(find.byTooltip('清除搜索'));
     await tester.pumpAndSettle();
-    expect(find.text('SVG'), findsOneWidget);
-    expect(find.text('编码'), findsNothing);
+    expect(find.text('SVG预览'), findsOneWidget);
+    expect(find.text('编码转换'), findsNothing);
   });
 
   testWidgets(
@@ -116,6 +136,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('切换为完整单列'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Apple 开发'));
       await tester.tap(find.text('Apple 开发'));
       await tester.enterText(find.byType(TextField), 'base64');
@@ -127,8 +149,8 @@ void main() {
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         isEmpty,
       );
-      expect(find.text('Plist').hitTestable(), findsOneWidget);
-      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Plist查看').hitTestable(), findsOneWidget);
+      expect(find.text('Profile解析'), findsOneWidget);
     },
   );
 

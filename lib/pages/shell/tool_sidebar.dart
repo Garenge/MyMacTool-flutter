@@ -197,7 +197,8 @@ class ToolSidebarState extends State<ToolSidebar> {
   }
 
   Widget _buildGroup(ToolCategory category, List<ToolDefinition> tools) {
-    final expanded = _query.trim().isNotEmpty || !_collapsed.contains(category);
+    final expanded =
+        _compact || _query.trim().isNotEmpty || !_collapsed.contains(category);
     return Padding(
       padding: EdgeInsets.only(bottom: _compact ? 4 : 8),
       child: Column(
@@ -221,7 +222,7 @@ class ToolSidebarState extends State<ToolSidebar> {
     return Semantics(
       expanded: expanded,
       child: TextButton(
-        onPressed: _query.trim().isNotEmpty
+        onPressed: _compact || _query.trim().isNotEmpty
             ? null
             : () => setState(() {
                 if (!_collapsed.remove(category)) _collapsed.add(category);
@@ -239,7 +240,11 @@ class ToolSidebarState extends State<ToolSidebar> {
             Expanded(
               child: Text(category.title, style: const TextStyle(fontSize: 12)),
             ),
-            Icon(expanded ? Icons.expand_more : Icons.chevron_right, size: 16),
+            Icon(
+              expanded ? Icons.expand_more : Icons.chevron_right,
+              size: 16,
+              color: _compact ? const Color(0xFF607786) : null,
+            ),
           ],
         ),
       ),
