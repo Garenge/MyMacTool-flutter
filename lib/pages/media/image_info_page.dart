@@ -215,123 +215,148 @@ class _ImageInfoPageState extends State<ImageInfoPage> {
         ),
         const SizedBox(height: 20),
         Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: DropTarget(
-                  onDragEntered: (_) {
-                    setState(() {
-                      _isDraggingFile = true;
-                    });
-                  },
-                  onDragExited: (_) {
-                    setState(() {
-                      _isDraggingFile = false;
-                    });
-                  },
-                  onDragDone: (DropDoneDetails details) async {
-                    setState(() {
-                      _isDraggingFile = false;
-                    });
-                    await _handleDropFiles(details.files);
-                  },
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF7FAFB),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: borderColor,
-                        width: _isDraggingFile ? 1.4 : 1,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(28),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 96,
-                            height: 96,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final contentWidth = constraints.maxWidth < 800
+                  ? 800.0
+                  : constraints.maxWidth;
+
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: contentWidth,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        width: 360,
+                        child: DropTarget(
+                          onDragEntered: (_) {
+                            setState(() {
+                              _isDraggingFile = true;
+                            });
+                          },
+                          onDragExited: (_) {
+                            setState(() {
+                              _isDraggingFile = false;
+                            });
+                          },
+                          onDragDone: (DropDoneDetails details) async {
+                            setState(() {
+                              _isDraggingFile = false;
+                            });
+                            await _handleDropFiles(details.files);
+                          },
+                          child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEAF7F6),
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                            child: Icon(
-                              _isLoading
-                                  ? Icons.hourglass_top_rounded
-                                  : Icons.image_search_rounded,
-                              size: 48,
-                              color: const Color(0xFF0F766E),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Text(
-                            _isLoading ? '正在读取图片...' : '拖拽图片到这里',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF23313C),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            '支持 PNG、JPG、WebP、GIF、BMP、TIFF 等常见图片格式。',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: const Color(0xFF607180),
-                            ),
-                          ),
-                          const SizedBox(height: 22),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              FilledButton.icon(
-                                onPressed: _isLoading ? null : _handlePickFile,
-                                icon: const Icon(Icons.upload_file_rounded),
-                                label: const Text('选择图片'),
+                              color: const Color(0xFFF7FAFB),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: borderColor,
+                                width: _isDraggingFile ? 1.4 : 1,
                               ),
-                              const SizedBox(width: 10),
-                              OutlinedButton.icon(
-                                onPressed: _isLoading ? null : _handleClear,
-                                icon: const Icon(
-                                  Icons.cleaning_services_rounded,
-                                  size: 18,
-                                ),
-                                label: const Text('清空'),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(28),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 96,
+                                    height: 96,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEAF7F6),
+                                      borderRadius: BorderRadius.circular(28),
+                                    ),
+                                    child: Icon(
+                                      _isLoading
+                                          ? Icons.hourglass_top_rounded
+                                          : Icons.image_search_rounded,
+                                      size: 48,
+                                      color: const Color(0xFF0F766E),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  Text(
+                                    _isLoading ? '正在读取图片...' : '拖拽图片到这里',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.headlineSmall
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFF23313C),
+                                        ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    '支持 PNG、JPG、WebP、GIF、BMP、TIFF 等常见图片格式。',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      color: const Color(0xFF607180),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 22),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      FilledButton.icon(
+                                        onPressed: _isLoading
+                                            ? null
+                                            : _handlePickFile,
+                                        icon: const Icon(
+                                          Icons.upload_file_rounded,
+                                        ),
+                                        label: const Text('选择图片'),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      OutlinedButton.icon(
+                                        onPressed: _isLoading
+                                            ? null
+                                            : _handleClear,
+                                        icon: const Icon(
+                                          Icons.cleaning_services_rounded,
+                                          size: 18,
+                                        ),
+                                        label: const Text('清空'),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF7FAFB),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: const Color(0xFFD8E2E8)),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: _ImageInfoPanel(
+                              info: _info,
+                              records: _records,
+                              statusText: _errorText ?? _statusText ?? '等待选择图片',
+                              isError: _errorText != null,
+                              onCopyPath: _info == null
+                                  ? null
+                                  : _handleCopyPath,
+                              onCopySummary: _info == null
+                                  ? null
+                                  : _handleCopySummary,
+                              onSelectRecord: _handleSelectRecord,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 20),
-              SizedBox(
-                width: 420,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7FAFB),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFD8E2E8)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: _ImageInfoPanel(
-                      info: _info,
-                      records: _records,
-                      statusText: _errorText ?? _statusText ?? '等待选择图片',
-                      isError: _errorText != null,
-                      onCopyPath: _info == null ? null : _handleCopyPath,
-                      onCopySummary: _info == null ? null : _handleCopySummary,
-                      onSelectRecord: _handleSelectRecord,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ],
